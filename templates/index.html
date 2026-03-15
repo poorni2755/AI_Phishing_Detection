@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Phishing Detection System</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🛡 AI Phishing Detection System</h1>
+
+<div class="dashboard">
+<div class="attack-box">
+<h3>Live Cyber Attacks</h3>
+<p id="attackCounter">1200</p>
+</div>
+</div>
+
+<form action="/predict" method="POST" onsubmit="startScan()">
+
+<label>Enter URL</label>
+<input type="text" name="url" placeholder="https://example.com">
+
+<label>Enter Email Content</label>
+<textarea name="email" placeholder="Paste email content here"></textarea>
+
+<button type="submit">Check Security</button>
+
+</form>
+
+<div id="scanner" class="scanner">
+Scanning for threats...
+</div>
+
+{% if result %}
+
+<div class="result">
+
+{% if "Phishing" in result %}
+
+<div class="alert phishing">
+⚠ {{ result }}
+</div>
+
+{% else %}
+
+<div class="alert safe">
+✅ {{ result }}
+</div>
+
+{% endif %}
+
+</div>
+
+{% endif %}
+
+{% if url_risk %}
+
+<p>URL Risk Level : {{ url_risk }}%</p>
+
+<div class="meter">
+<div class="meter-fill" id="urlBar"></div>
+</div>
+
+{% endif %}
+
+{% if email_risk %}
+
+<p>Email Risk Level : {{ email_risk }}%</p>
+
+<div class="meter">
+<div class="meter-fill" id="emailBar"></div>
+</div>
+
+{% endif %}
+
+<h3>Threat Score</h3>
+
+<div class="gauge">
+<div class="gauge-fill" id="gaugeFill"></div>
+<div class="gauge-text" id="gaugeText">0%</div>
+</div>
+
+</div>
+
+<script>
+
+function startScan(){
+document.getElementById("scanner").style.display="block";
+}
+
+let counter = 1200;
+
+setInterval(function(){
+counter += Math.floor(Math.random()*5);
+document.getElementById("attackCounter").innerText = counter;
+},2000);
+
+let urlRisk = Number("{{ url_risk or 0 }}");
+let emailRisk = Number("{{ email_risk or 0 }}");
+
+let urlBar = document.getElementById("urlBar");
+let emailBar = document.getElementById("emailBar");
+
+if(urlBar){
+urlBar.style.width = urlRisk + "%";
+}
+
+if(emailBar){
+emailBar.style.width = emailRisk + "%";
+}
+
+let threatScore = Math.max(urlRisk,emailRisk);
+
+let fill = document.getElementById("gaugeFill");
+let text = document.getElementById("gaugeText");
+
+if(fill){
+fill.style.transform = "rotate(" + (threatScore/100)*180 + "deg)";
+}
+
+if(text){
+text.innerHTML = threatScore + "%";
+}
+
+</script>
+
+</body>
+</html>
